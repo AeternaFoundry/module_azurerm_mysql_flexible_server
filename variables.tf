@@ -101,22 +101,6 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mysql_flexible_servers : (
-        length(v.name) >= 3
-      )
-    ])
-    error_message = "[from validate.FlexibleServerName: invalid when len(value) < 3]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.mysql_flexible_servers : (
-        length(v.name) <= 63
-      )
-    ])
-    error_message = "[from validate.FlexibleServerName: invalid when len(value) > 63]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.mysql_flexible_servers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -137,22 +121,6 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.mysql_flexible_servers : (
-        v.administrator_login == null || (length(v.administrator_login) >= 1)
-      )
-    ])
-    error_message = "[from validate.FlexibleServerAdministratorLogin: invalid when len(value) < 1]"
-  }
-  validation {
-    condition = alltrue([
-      for k, v in var.mysql_flexible_servers : (
-        v.administrator_login == null || (length(v.administrator_login) <= 32)
-      )
-    ])
-    error_message = "[from validate.FlexibleServerAdministratorLogin: invalid when len(value) > 32]"
   }
   validation {
     condition = alltrue([
@@ -242,6 +210,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 37 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 33 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
