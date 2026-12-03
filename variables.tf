@@ -101,6 +101,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mysql_flexible_servers : (
+        (length(v.name) >= 3 && length(v.name) <= 63) && (can(regex("^[a-z0-9]([a-z0-9-]+[a-z0-9])?$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 3 and 63 characters; must only contains numbers, lowercase characters and '-'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -121,6 +129,22 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.administrator_login == null || ((length(v.administrator_login) >= 1 && length(v.administrator_login) <= 32) && (can(regex("^[a-zA-Z0-9_]*$", v.administrator_login))))
+      )
+    ])
+    error_message = "all of: must be between 1 and 32 characters; must only contain characters, numbers or '_' (1 further check(s) enforced by the provider, not mirrored here)"
   }
   validation {
     condition = alltrue([
@@ -165,6 +189,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mysql_flexible_servers : (
+        v.create_mode == null || (contains(["Default", "GeoRestore", "PointInTimeRestore", "Replica"], v.create_mode))
+      )
+    ])
+    error_message = "must be one of: Default, GeoRestore, PointInTimeRestore, Replica"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.high_availability == null || (contains(["ZoneRedundant", "SameZone"], v.high_availability.mode))
+      )
+    ])
+    error_message = "must be one of: ZoneRedundant, SameZone"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.identity == null || (contains(["UserAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
         v.maintenance_window == null || (v.maintenance_window.day_of_week == null || (v.maintenance_window.day_of_week >= 0 && v.maintenance_window.day_of_week <= 6))
       )
     ])
@@ -189,6 +237,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mysql_flexible_servers : (
+        v.public_network_access == null || (contains(["Disabled", "Enabled"], v.public_network_access))
+      )
+    ])
+    error_message = "must be one of: Disabled, Enabled"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.replication_role == null || (contains(["None"], v.replication_role))
+      )
+    ])
+    error_message = "must be one of: None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.sku_name == null || (can(regex("^(B_(Standard_B(1|1m|2|2m|4m|8m|12m|16m|20m)s))|(GP_(Standard_D(2|4|8|16|32|48|64)ds_v4)|(Standard_D(2|4|8|16|32|48|64)ads_v5))|(MO_((Standard_E(2|4|8|16|20|32|48|64|80i)ds_v4)|(Standard_E(2|2a|4|4a|8|8a|16|16a|20|20a|32|32a|48|48a|64|64a|96|96a)ds_v5)))$", v.sku_name)))
+      )
+    ])
+    error_message = "is not a valid sku name"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
         v.storage == null || (v.storage.iops == null || (v.storage.iops >= 360 && v.storage.iops <= 48000))
       )
     ])
@@ -205,11 +277,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mysql_flexible_servers : (
+        v.version == null || (contains(["5.7", "8.0.21", "8.4"], v.version))
+      )
+    ])
+    error_message = "must be one of: 5.7, 8.0.21, 8.4"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 33 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
