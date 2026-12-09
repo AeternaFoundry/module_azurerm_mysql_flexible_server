@@ -8,8 +8,8 @@ Required:
 Optional:
     - administrator_login
     - administrator_password
-    - administrator_password_key_vault_id (alternative to administrator_password - read from Key Vault instead)
-    - administrator_password_key_vault_secret_name (alternative to administrator_password - read from Key Vault instead)
+    - administrator_password_key_vault_id (with administrator_password_key_vault_secret_name, reads administrator_password from Key Vault instead)
+    - administrator_password_key_vault_secret_name (with administrator_password_key_vault_id, reads administrator_password from Key Vault instead)
     - administrator_password_wo
     - administrator_password_wo_version
     - backup_retention_days
@@ -46,6 +46,11 @@ Optional:
         - iops (optional)
         - log_on_disk_enabled (optional)
         - size_gb (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -96,6 +101,12 @@ EOT
       iops                = optional(number)
       log_on_disk_enabled = optional(bool)
       size_gb             = optional(number)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
