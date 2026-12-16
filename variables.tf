@@ -57,24 +57,24 @@ EOT
     location                                     = string
     name                                         = string
     resource_group_name                          = string
-    tags                                         = optional(map(string))
-    source_server_id                             = optional(string)
-    sku_name                                     = optional(string)
-    replication_role                             = optional(string)
-    public_network_access                        = optional(string)
-    private_dns_zone_id                          = optional(string)
-    point_in_time_restore_time_in_utc            = optional(string)
-    delegated_subnet_id                          = optional(string)
-    version                                      = optional(string)
-    create_mode                                  = optional(string)
-    backup_retention_days                        = optional(number)
-    administrator_password_wo_version            = optional(number)
-    administrator_password_wo                    = optional(string)
+    administrator_login                          = optional(string)
     administrator_password                       = optional(string)
     administrator_password_key_vault_id          = optional(string)
     administrator_password_key_vault_secret_name = optional(string)
-    administrator_login                          = optional(string)
+    administrator_password_wo                    = optional(string)
+    administrator_password_wo_version            = optional(number)
+    backup_retention_days                        = optional(number)
+    create_mode                                  = optional(string)
+    delegated_subnet_id                          = optional(string)
     geo_redundant_backup_enabled                 = optional(bool)
+    point_in_time_restore_time_in_utc            = optional(string)
+    private_dns_zone_id                          = optional(string)
+    public_network_access                        = optional(string)
+    replication_role                             = optional(string)
+    sku_name                                     = optional(string)
+    source_server_id                             = optional(string)
+    tags                                         = optional(map(string))
+    version                                      = optional(string)
     zone                                         = optional(string)
     customer_managed_key = optional(object({
       geo_backup_key_vault_key_id          = optional(string)
@@ -109,6 +109,14 @@ EOT
       update = optional(string)
     }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        (v.administrator_password_key_vault_id == null) == (v.administrator_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both administrator_password_key_vault_id and administrator_password_key_vault_secret_name, or neither"
+  }
   validation {
     condition = alltrue([
       for k, v in var.mysql_flexible_servers : (
@@ -148,6 +156,14 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -203,7 +219,31 @@ EOT
         v.create_mode == null || (contains(["Default", "GeoRestore", "PointInTimeRestore", "Replica"], v.create_mode))
       )
     ])
-    error_message = "must be one of: Default, GeoRestore, PointInTimeRestore, Replica"
+    error_message = "must be one of: \"Default\", \"GeoRestore\", \"PointInTimeRestore\", \"Replica\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.customer_managed_key == null || (v.customer_managed_key.primary_user_assigned_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.customer_managed_key.primary_user_assigned_identity_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.customer_managed_key == null || (v.customer_managed_key.geo_backup_user_assigned_identity_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.customer_managed_key.geo_backup_user_assigned_identity_id))))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.delegated_subnet_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.delegated_subnet_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -211,7 +251,7 @@ EOT
         v.high_availability == null || (contains(["ZoneRedundant", "SameZone"], v.high_availability.mode))
       )
     ])
-    error_message = "must be one of: ZoneRedundant, SameZone"
+    error_message = "must be one of: \"ZoneRedundant\", \"SameZone\""
   }
   validation {
     condition = alltrue([
@@ -219,7 +259,15 @@ EOT
         v.identity == null || (contains(["UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned"
+    error_message = "must be one of: \"UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.identity == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -248,10 +296,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mysql_flexible_servers : (
+        v.private_dns_zone_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.private_dns_zone_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
         v.public_network_access == null || (contains(["Disabled", "Enabled"], v.public_network_access))
       )
     ])
-    error_message = "must be one of: Disabled, Enabled"
+    error_message = "must be one of: \"Disabled\", \"Enabled\""
   }
   validation {
     condition = alltrue([
@@ -259,7 +315,7 @@ EOT
         v.replication_role == null || (contains(["None"], v.replication_role))
       )
     ])
-    error_message = "must be one of: None"
+    error_message = "must be one of: \"None\""
   }
   validation {
     condition = alltrue([
@@ -268,6 +324,14 @@ EOT
       )
     ])
     error_message = "is not a valid sku name"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mysql_flexible_servers : (
+        v.source_server_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.source_server_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -291,7 +355,7 @@ EOT
         v.version == null || (contains(["5.7", "8.0.21", "8.4"], v.version))
       )
     ])
-    error_message = "must be one of: 5.7, 8.0.21, 8.4"
+    error_message = "must be one of: \"5.7\", \"8.0.21\", \"8.4\""
   }
   validation {
     condition = alltrue([
@@ -301,6 +365,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 23 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

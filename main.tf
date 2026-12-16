@@ -9,22 +9,22 @@ resource "azurerm_mysql_flexible_server" "mysql_flexible_servers" {
   location                          = each.value.location
   name                              = each.value.name
   resource_group_name               = each.value.resource_group_name
-  tags                              = each.value.tags
-  source_server_id                  = each.value.source_server_id
-  sku_name                          = each.value.sku_name
-  replication_role                  = each.value.replication_role
-  public_network_access             = each.value.public_network_access
-  private_dns_zone_id               = each.value.private_dns_zone_id
-  point_in_time_restore_time_in_utc = each.value.point_in_time_restore_time_in_utc
-  delegated_subnet_id               = each.value.delegated_subnet_id
-  version                           = each.value.version
-  create_mode                       = each.value.create_mode
-  backup_retention_days             = each.value.backup_retention_days
-  administrator_password_wo_version = each.value.administrator_password_wo_version
-  administrator_password_wo         = each.value.administrator_password_wo
-  administrator_password            = each.value.administrator_password != null ? each.value.administrator_password : try(data.azurerm_key_vault_secret.administrator_password[each.key].value, null)
   administrator_login               = each.value.administrator_login
+  administrator_password            = each.value.administrator_password != null ? each.value.administrator_password : try(data.azurerm_key_vault_secret.administrator_password[each.key].value, null)
+  administrator_password_wo         = each.value.administrator_password_wo
+  administrator_password_wo_version = each.value.administrator_password_wo_version
+  backup_retention_days             = each.value.backup_retention_days
+  create_mode                       = each.value.create_mode
+  delegated_subnet_id               = each.value.delegated_subnet_id
   geo_redundant_backup_enabled      = each.value.geo_redundant_backup_enabled
+  point_in_time_restore_time_in_utc = each.value.point_in_time_restore_time_in_utc
+  private_dns_zone_id               = each.value.private_dns_zone_id
+  public_network_access             = each.value.public_network_access
+  replication_role                  = each.value.replication_role
+  sku_name                          = each.value.sku_name
+  source_server_id                  = each.value.source_server_id
+  tags                              = each.value.tags
+  version                           = each.value.version
   zone                              = each.value.zone
 
   dynamic "customer_managed_key" {
